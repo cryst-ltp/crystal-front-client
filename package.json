@@ -1,0 +1,51 @@
+{
+  "name": "crystalvalet-car-wash",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@ckeditor/ckeditor5-react": "^12.0.0",
+    "@google-pay/button-react": "^3.2.1",
+    "@hookform/resolvers": "^5.2.2",
+    "@measured/puck": "^0.20.2",
+    "@reduxjs/toolkit": "^2.11.2",
+    "@stripe/react-stripe-js": "^6.8.1",
+    "@stripe/stripe-js": "^9.13.0",
+    "axios": "^1.13.6",
+    "ckeditor5": "^49.1.0",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.1.0",
+    "framer-motion": "^12.42.2",
+    "lucide-react": "^0.562.0",
+    "next": "^16.1.1",
+    "react": "^19.2.3",
+    "react-calendar": "^6.0.1",
+    "react-datepicker": "^9.1.0",
+    "react-dom": "^19.2.3",
+    "react-hook-form": "^7.71.2",
+    "react-hot-toast": "^2.6.0",
+    "react-icons": "^5.5.0",
+    "react-redux": "^9.2.0",
+    "react-select": "^5.10.2",
+    "tailwind-merge": "^3.5.0",
+    "zod": "^4.3.6",
+    "zustand": "^5.0.11"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20.19.28",
+    "@types/react": "^19.2.8",
+    "@types/react-calendar": "^3.9.0",
+    "@types/react-datepicker": "^7.0.0",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.1.1",
+    "tailwindcss": "^4",
+    "typescript": "^5.9.3"
+  }
+}

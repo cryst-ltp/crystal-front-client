@@ -1,0 +1,982 @@
+openapi: 3.1.0
+info:
+  title: CrystalValet API
+  version: 1.0.0
+  description: Versioned API contract for CrystalValet integrations.
+servers:
+  - url: /api/v1
+paths:
+  /auth/token:
+    post:
+      summary: Issue access token
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, device_name]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                device_name:
+                  type: string
+      responses:
+        '200':
+          description: Token issued
+    delete:
+      summary: Revoke current token
+      tags: [Auth]
+      security:
+        - sanctum: []
+      responses:
+        '200':
+          description: Token revoked
+  /me:
+    get:
+      summary: Return current authenticated user
+      tags: [Users]
+      security:
+        - sanctum: []
+      responses:
+        '200':
+          description: Current user response
+  /sites:
+    get:
+      summary: List active sites grouped by location prefix
+      tags: [Sites]
+      responses:
+        '200':
+          description: Grouped site list
+  /sites/{site}:
+    get:
+      summary: Get site detail and site products
+      tags: [Sites]
+      parameters:
+        - in: path
+          name: site
+          required: true
+          schema:
+            type: integer
+        - in: query
+          name: date
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Site details and products
+        '404':
+          description: Site not found
+  /sites/{site}/time-slots:
+    get:
+      summary: Get site time slots for a date
+      tags: [Sites]
+      parameters:
+        - in: path
+          name: site
+          required: true
+          schema:
+            type: integer
+        - in: query
+          name: date
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Time slots
+        '422':
+          description: Validation error
+  /pages:
+    get:
+      summary: List all published pages
+      tags: [Pages]
+      responses:
+        '200':
+          description: Pages loaded successfully
+  /pages/{slug}:
+    get:
+      summary: Get a specific page by slug
+      tags: [Pages]
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Page loaded successfully
+        '404':
+          description: Page not found
+  /posts:
+    get:
+      summary: List all published posts
+      tags: [Posts]
+      responses:
+        '200':
+          description: Posts loaded successfully
+  /posts/{slug}:
+    get:
+      summary: Get a specific post by slug
+      tags: [Posts]
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Post loaded successfully
+        '404':
+          description: Post not found
+  /checkout/valet:
+    post:
+      summary: Build valet checkout payload
+      tags: [Checkout]
+      responses:
+        '200':
+          description: Checkout preview
+  /checkout/calculate:
+    post:
+      summary: Calculate totals and discount for a site product
+      tags: [Checkout]
+      responses:
+        '200':
+          description: Calculation generated
+        '422':
+          description: Validation error
+  /orders/valet:
+    post:
+      summary: Create valet order
+      tags: [Orders]
+      responses:
+        '200':
+          description: Order created
+        '422':
+          description: Validation error
+  /checkout/voucher:
+    post:
+      summary: Build voucher checkout payload
+      tags: [Checkout]
+      responses:
+        '200':
+          description: Checkout preview
+  /orders/voucher:
+    post:
+      summary: Create voucher order
+      tags: [Orders]
+      responses:
+        '200':
+          description: Order created
+        '422':
+          description: Validation error
+  /orders/{order}/status:
+    get:
+      summary: Get order payment status
+      tags: [Orders]
+      parameters:
+        - in: path
+          name: order
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Order status
+  /orders/{order}/cancellations:
+    post:
+      summary: Submit cancellation/rebooking request for an order
+      tags: [Cancellations]
+      parameters:
+        - in: path
+          name: order
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Cancellation request queued for evaluation
+  /orders/{order}/cancellations/{cancellation}:
+    get:
+      summary: Get evaluated cancellation request
+      tags: [Cancellations]
+      parameters:
+        - in: path
+          name: order
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: cancellation
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Cancellation request details
+  /orders/{order}/payments/success:
+    post:
+      summary: Mark order payment success
+      tags: [Payments]
+      parameters:
+        - in: path
+          name: order
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Payment success recorded
+  /orders/{order}/payments/paypal/capture:
+    post:
+      summary: Capture PayPal order payment
+      tags: [Payments]
+      parameters:
+        - in: path
+          name: order
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: PayPal capture processed
+        '422':
+          description: Capture failed or invalid input
+  /orders/{order}/payments/failed:
+    post:
+      summary: Mark order payment failed
+      tags: [Payments]
+      parameters:
+        - in: path
+          name: order
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Payment failure recorded
+  /payments/webhooks/{provider}:
+    post:
+      summary: Receive provider webhook
+      tags: [Payments]
+      parameters:
+        - in: path
+          name: provider
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Webhook accepted
+        '403':
+          description: Invalid signature
+        '404':
+          description: Unsupported provider
+  /admin/posts:
+    get:
+      summary: List all posts
+      tags: [Admin]
+      security:
+        - sanctum: []
+      responses:
+        '200':
+          description: Posts loaded successfully
+        '403':
+          description: Insufficient permissions
+    post:
+      summary: Create a new post
+      tags: [Admin]
+      security:
+        - sanctum: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, status, content]
+              properties:
+                title:
+                  type: string
+                  maxLength: 180
+                slug:
+                  type: string
+                  maxLength: 220
+                status:
+                  type: string
+                  enum: [draft, published, archived]
+                excerpt:
+                  type: string
+                content:
+                  type: string
+                  description: JSON-encoded string of the post content
+                category_id:
+                  type: integer
+                tag_ids:
+                  type: array
+                  items:
+                    type: integer
+                published_at:
+                  type: string
+                  format: date-time
+                featured_image_url:
+                  type: string
+                reading_time_minutes:
+                  type: integer
+                  minimum: 1
+                  maximum: 300
+                seo:
+                  type: object
+                  properties:
+                    title:
+                      type: string
+                      maxLength: 160
+                    description:
+                      type: string
+                      maxLength: 255
+                    keywords:
+                      type: string
+                social:
+                  type: object
+                  properties:
+                    og_title:
+                      type: string
+                      maxLength: 160
+                    og_description:
+                      type: string
+                      maxLength: 255
+                    og_image_url:
+                      type: string
+                seo_title:
+                  type: string
+                  maxLength: 160
+                seo_description:
+                  type: string
+                  maxLength: 255
+                seo_keywords:
+                  type: string
+                canonical_url:
+                  type: string
+                og_title:
+                  type: string
+                  maxLength: 160
+                og_description:
+                  type: string
+                  maxLength: 255
+                og_image_url:
+                  type: string
+                twitter_title:
+                  type: string
+                twitter_description:
+                  type: string
+                twitter_image_url:
+                  type: string
+                is_noindex:
+                  type: boolean
+                is_nofollow:
+                  type: boolean
+                schema_markup:
+                  type: object
+                extras:
+                  type: object
+      responses:
+        '201':
+          description: Post created successfully
+        '200':
+          description: Existing post updated
+        '403':
+          description: Insufficient permissions
+        '422':
+          description: Validation error
+  /admin/posts/{post}:
+    get:
+      summary: Get a specific post
+      tags: [Admin]
+      security:
+        - sanctum: []
+      parameters:
+        - in: path
+          name: post
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Post loaded successfully
+        '403':
+          description: Insufficient permissions
+        '404':
+          description: Post not found
+    put:
+      summary: Update an existing post
+      tags: [Admin]
+      security:
+        - sanctum: []
+      parameters:
+        - in: path
+          name: post
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                slug:
+                  type: string
+                status:
+                  type: string
+                  enum: [draft, published, archived]
+                excerpt:
+                  type: string
+                content:
+                  type: string
+                  description: JSON-encoded string of the post content
+                category_id:
+                  type: integer
+                tag_ids:
+                  type: array
+                  items:
+                    type: integer
+                published_at:
+                  type: string
+                  format: date-time
+                featured_image_url:
+                  type: string
+                reading_time_minutes:
+                  type: integer
+                seo:
+                  type: object
+                  properties:
+                    title:
+                      type: string
+                      maxLength: 160
+                    description:
+                      type: string
+                      maxLength: 255
+                    keywords:
+                      type: string
+                social:
+                  type: object
+                  properties:
+                    og_title:
+                      type: string
+                      maxLength: 160
+                    og_description:
+                      type: string
+                      maxLength: 255
+                    og_image_url:
+                      type: string
+                seo_title:
+                  type: string
+                  maxLength: 160
+                seo_description:
+                  type: string
+                  maxLength: 255
+                seo_keywords:
+                  type: string
+                canonical_url:
+                  type: string
+                og_title:
+                  type: string
+                  maxLength: 160
+                og_description:
+                  type: string
+                  maxLength: 255
+                og_image_url:
+                  type: string
+                twitter_title:
+                  type: string
+                twitter_description:
+                  type: string
+                twitter_image_url:
+                  type: string
+                is_noindex:
+                  type: boolean
+                is_nofollow:
+                  type: boolean
+                schema_markup:
+                  type: object
+                extras:
+                  type: object
+      responses:
+        '200':
+          description: Post updated successfully
+        '403':
+          description: Insufficient permissions
+        '404':
+          description: Post not found
+        '422':
+          description: Validation error
+    patch:
+      summary: Partially update an existing post
+      tags: [Admin]
+      security:
+        - sanctum: []
+      parameters:
+        - in: path
+          name: post
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                slug:
+                  type: string
+                status:
+                  type: string
+                  enum: [draft, published, archived]
+                excerpt:
+                  type: string
+                content:
+                  type: string
+                  description: JSON-encoded string of the post content
+                category_id:
+                  type: integer
+                tag_ids:
+                  type: array
+                  items:
+                    type: integer
+                published_at:
+                  type: string
+                  format: date-time
+                featured_image_url:
+                  type: string
+                reading_time_minutes:
+                  type: integer
+                seo:
+                  type: object
+                  properties:
+                    title:
+                      type: string
+                      maxLength: 160
+                    description:
+                      type: string
+                      maxLength: 255
+                    keywords:
+                      type: string
+                social:
+                  type: object
+                  properties:
+                    og_title:
+                      type: string
+                      maxLength: 160
+                    og_description:
+                      type: string
+                      maxLength: 255
+                    og_image_url:
+                      type: string
+                seo_title:
+                  type: string
+                  maxLength: 160
+                seo_description:
+                  type: string
+                  maxLength: 255
+                seo_keywords:
+                  type: string
+                canonical_url:
+                  type: string
+                og_title:
+                  type: string
+                  maxLength: 160
+                og_description:
+                  type: string
+                  maxLength: 255
+                og_image_url:
+                  type: string
+                twitter_title:
+                  type: string
+                twitter_description:
+                  type: string
+                twitter_image_url:
+                  type: string
+                is_noindex:
+                  type: boolean
+                is_nofollow:
+                  type: boolean
+                schema_markup:
+                  type: object
+                extras:
+                  type: object
+      responses:
+        '200':
+          description: Post updated successfully
+        '403':
+          description: Insufficient permissions
+        '404':
+          description: Post not found
+        '422':
+          description: Validation error
+  /admin/pages/{page}:
+    get:
+      summary: Get a specific page
+      tags: [Admin]
+      security:
+        - sanctum: []
+      parameters:
+        - in: path
+          name: page
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Page loaded successfully
+        '403':
+          description: Insufficient permissions
+        '404':
+          description: Page not found
+    put:
+      summary: Update an existing page
+      tags: [Admin]
+      security:
+        - sanctum: []
+      parameters:
+        - in: path
+          name: page
+          required: true
+          schema:
+            type: integer
+  /admin/pages:
+    get:
+      summary: List all pages
+      tags: [Admin]
+      security:
+        - sanctum: []
+      responses:
+        '200':
+          description: Pages loaded successfully
+        '403':
+          description: Insufficient permissions
+    post:
+      summary: Create a new page
+      tags: [Admin]
+      security:
+        - sanctum: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, status, content]
+              properties:
+                template:
+                  type: string
+                  maxLength: 80
+                title:
+                  type: string
+                  maxLength: 180
+                slug:
+                  type: string
+                  maxLength: 220
+                status:
+                  type: string
+                  enum: [draft, published, archived]
+                content:
+                  type: string
+                  description: JSON-encoded string of the page content
+                extras:
+                  type: object
+                published_at:
+                  type: string
+                  format: date-time
+                seo:
+                  type: object
+                  properties:
+                    title:
+                      type: string
+                      maxLength: 160
+                    description:
+                      type: string
+                      maxLength: 255
+                    keywords:
+                      type: string
+                social:
+                  type: object
+                  properties:
+                    og_title:
+                      type: string
+                      maxLength: 160
+                    og_description:
+                      type: string
+                      maxLength: 255
+                    og_image_url:
+                      type: string
+                seo_title:
+                  type: string
+                  maxLength: 160
+                seo_description:
+                  type: string
+                  maxLength: 255
+                seo_keywords:
+                  type: string
+                canonical_url:
+                  type: string
+                og_title:
+                  type: string
+                  maxLength: 160
+                og_description:
+                  type: string
+                  maxLength: 255
+                og_image_url:
+                  type: string
+                twitter_title:
+                  type: string
+                twitter_description:
+                  type: string
+                twitter_image_url:
+                  type: string
+                is_noindex:
+                  type: boolean
+                is_nofollow:
+                  type: boolean
+                schema_markup:
+                  type: object
+      responses:
+        '201':
+          description: Page created successfully
+        '200':
+          description: Existing page updated
+        '403':
+          description: Insufficient permissions
+        '422':
+          description: Validation error
+  /admin/pages/{page}:
+    put:
+      summary: Update an existing page
+      tags: [Admin]
+      security:
+        - sanctum: []
+      parameters:
+        - in: path
+          name: page
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                template:
+                  type: string
+                title:
+                  type: string
+                slug:
+                  type: string
+                status:
+                  type: string
+                  enum: [draft, published, archived]
+                content:
+                  type: string
+                  description: JSON-encoded string of the page content
+                extras:
+                  type: object
+                published_at:
+                  type: string
+                  format: date-time
+                seo:
+                  type: object
+                  properties:
+                    title:
+                      type: string
+                      maxLength: 160
+                    description:
+                      type: string
+                      maxLength: 255
+                    keywords:
+                      type: string
+                social:
+                  type: object
+                  properties:
+                    og_title:
+                      type: string
+                      maxLength: 160
+                    og_description:
+                      type: string
+                      maxLength: 255
+                    og_image_url:
+                      type: string
+                seo_title:
+                  type: string
+                  maxLength: 160
+                seo_description:
+                  type: string
+                  maxLength: 255
+                seo_keywords:
+                  type: string
+                canonical_url:
+                  type: string
+                og_title:
+                  type: string
+                  maxLength: 160
+                og_description:
+                  type: string
+                  maxLength: 255
+                og_image_url:
+                  type: string
+                is_noindex:
+                  type: boolean
+                is_nofollow:
+                  type: boolean
+                schema_markup:
+                  type: object
+      responses:
+        '200':
+          description: Page updated successfully
+        '403':
+          description: Insufficient permissions
+        '404':
+          description: Page not found
+        '422':
+          description: Validation error
+    patch:
+      summary: Partially update an existing page
+      tags: [Admin]
+      security:
+        - sanctum: []
+      parameters:
+        - in: path
+          name: page
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                template:
+                  type: string
+                title:
+                  type: string
+                slug:
+                  type: string
+                status:
+                  type: string
+                  enum: [draft, published, archived]
+                content:
+                  type: string
+                  description: JSON-encoded string of the page content
+                extras:
+                  type: object
+                published_at:
+                  type: string
+                  format: date-time
+                seo:
+                  type: object
+                  properties:
+                    title:
+                      type: string
+                      maxLength: 160
+                    description:
+                      type: string
+                      maxLength: 255
+                    keywords:
+                      type: string
+                social:
+                  type: object
+                  properties:
+                    og_title:
+                      type: string
+                      maxLength: 160
+                    og_description:
+                      type: string
+                      maxLength: 255
+                    og_image_url:
+                      type: string
+                seo_title:
+                  type: string
+                  maxLength: 160
+                seo_description:
+                  type: string
+                  maxLength: 255
+                seo_keywords:
+                  type: string
+                canonical_url:
+                  type: string
+                og_title:
+                  type: string
+                  maxLength: 160
+                og_description:
+                  type: string
+                  maxLength: 255
+                og_image_url:
+                  type: string
+                is_noindex:
+                  type: boolean
+                is_nofollow:
+                  type: boolean
+                schema_markup:
+                  type: object
+      responses:
+        '200':
+          description: Page updated successfully
+        '403':
+          description: Insufficient permissions
+        '404':
+          description: Page not found
+        '422':
+          description: Validation error
+  /docs/openapi:
+    get:
+      summary: Get OpenAPI specification in YAML format
+      tags: [Documentation]
+      responses:
+        '200':
+          description: OpenAPI YAML specification
+components:
+  securitySchemes:
+    sanctum:
+      type: http
+      scheme: bearer
+      bearerFormat: API Token
+tags:
+  - name: Auth
+    description: Authentication endpoints
+  - name: Sites
+    description: Site catalog and time slots
+  - name: Pages
+    description: Public page content
+  - name: Posts
+    description: Public blog posts
+  - name: Checkout
+    description: Checkout preview and calculations
+  - name: Orders
+    description: Order creation and management
+  - name: Cancellations
+    description: Order cancellation and rebooking
+  - name: Payments
+    description: Payment processing and webhooks
+  - name: Users
+    description: User profile endpoints
+  - name: Admin
+    description: Admin-only post and page management
+  - name: Documentation
+    description: API documentation endpoints

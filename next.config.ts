@@ -19,6 +19,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/locations/car-valeting-dublin/ilac-shopping-centre-dublin-1",
+        destination: "/car-valeting-dublin/ilac-shopping-centre-dublin-1",
+        permanent: true,
+      },
+      {
         // Site was renamed in the Sites API; old slug is still linked from the Galway page
         source: "/car-valeting-galway/walshs-terrace-woodquay",
         destination: "/car-valeting-galway/woodquay-service-station",

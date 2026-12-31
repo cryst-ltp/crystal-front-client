@@ -160,8 +160,11 @@ async function getLocationRoutes(): Promise<{
 
     for (const site of location.sites ?? []) {
       if (!site?.slug) continue;
+      const sitePath = `/${location.url_prefix}/${site.slug}`;
       routes.push({
-        url: url(`/locations/${location.url_prefix}/${site.slug}`),
+        url: url(sitePath === "/car-valeting-dublin/ilac-shopping-centre-dublin-1"
+          ? sitePath
+          : `/locations${sitePath}`),
         changeFrequency: "weekly",
         priority: 0.7,
       });
